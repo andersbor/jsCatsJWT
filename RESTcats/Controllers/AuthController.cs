@@ -24,13 +24,21 @@ namespace RESTcats.Controllers
             // Here we use a simple hardcoded check:
             if (login.Username == "admin" && login.Password == "1234")
             {
-                var token = GenerateJwtToken(login.Username, "Admin");
-                return Ok(new { token });
+                var role = "Admin"; 
+                var token = GenerateJwtToken(login.Username, role);
+                return Ok(new { token, role });
             }
-            else if (login.Username == "user" && login.Password == "1234")
+            else if (login.Username == "anders" && login.Password == "Secret12")
             {
-                var token = GenerateJwtToken(login.Username, "User");
-                return Ok(new { token });
+                var role = "User"; 
+                var token = GenerateJwtToken(login.Username, role);
+                return Ok(new { token, role });
+            }
+            else if(login.Username == "peter" && login.Password == "password")
+            {
+                var role = "User"; 
+                var token = GenerateJwtToken(login.Username, role);
+                return Ok(new { token, role });
             }
 
             return Unauthorized("Invalid username or password.");

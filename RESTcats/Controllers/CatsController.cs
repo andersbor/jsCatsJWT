@@ -1,11 +1,6 @@
 ﻿using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Cors;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.IdentityModel.Tokens;
 using RESTcats.Models;
-using System.Collections.Generic;
-
-// For more information on enabling Web API for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
 
 namespace RESTcats.Controllers
 {
@@ -26,7 +21,7 @@ namespace RESTcats.Controllers
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [HttpGet]
         
-        [Authorize(Roles = "Admin")]
+        [Authorize(Roles = "User, Admin")]
         public ActionResult<IEnumerable<Cat>> Get(
             [FromQuery] int minimumweight,
             [FromQuery] int? maximumweight,
@@ -52,7 +47,7 @@ namespace RESTcats.Controllers
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [HttpGet("{id}")]
-        [Authorize(Roles = "User")]
+        [Authorize(Roles = "User, Admin")]
         public ActionResult<Cat> Get(int id)
         {
             Cat? cat = _repo.GetCatById(id);
@@ -65,29 +60,43 @@ namespace RESTcats.Controllers
 
         // POST api/<CatsController>
         [HttpPost]
-        public Cat Post([FromBody] Cat newCat)
+        [ProducesResponseType(StatusCodes.Status201Created)]
+        [Authorize(Roles = "Admin")]
+        public ActionResult<Cat> Post([FromBody] Cat newCat)
         {
-            return _repo.AddCat(newCat);
+            Cat theCat = _repo.AddCat(newCat);
+            string uri = Url.RouteUrl(RouteData.Values) + "/" + theCat.Id;
+            return Created(uri, theCat);
         }
 
         // PUT api/<CatsController>/5
         [HttpPut("{id}")]
-        public Cat? Put(int id, [FromBody] Cat value)
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        [Authorize(Roles = "Admin")]
+        public ActionResult<Cat> Put(int id, [FromBody] Cat value)
         {
-            return _repo.UpdateCat(id, value);
+            Cat? updatedCat= _repo.UpdateCat(id, value);
+            if (updatedCat == null) { return NotFound("No such cat, id: " + id); }
+            return Ok(updatedCat);
         }
 
         // DELETE api/<CatsController>/5
         [HttpDelete("{id}")]
-        public Cat? Delete(int id)
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        [Authorize(Roles = "Admin")]
+        public ActionResult<Cat> Delete(int id)
         {
-            return _repo.RemoveCat(id);
+            Cat? removedCat =_repo.RemoveCat(id);
+            if (removedCat == null) { return NotFound("No such cat, id: " + id); }
+            return Ok(removedCat);
         }
 
-        [HttpOptions]
+        /*[HttpOptions]
         public void Options()
         {
-        }
+        }*/
 
     }
 }

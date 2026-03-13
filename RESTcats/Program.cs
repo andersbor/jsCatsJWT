@@ -99,7 +99,6 @@ app.UseCors("AllowAll");
 app.UseAuthentication(); // Checks "Who are you?"
 app.UseAuthorization();  // Checks "Are you allowed to be here?"
 
-
 app.MapControllers();
 
 app.Run();
